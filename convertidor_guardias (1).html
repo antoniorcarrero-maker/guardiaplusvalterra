@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convertidor de Guardias · Plusvalterra</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --ink: #0F1923;
+    --paper: #F5F0E8;
+    --accent: #1F4E79;
+    --gold: #B8860B;
+    --green: #2D6A4F;
+    --coral: #C0392B;
+    --muted: #8A8070;
+    --border: #D4C9B0;
+    --card: #FDFAF4;
+    --shadow: rgba(15,25,35,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* Header */
+  header {
+    background: var(--accent);
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 3px solid var(--gold);
+  }
+  .logo-mark {
+    width: 40px; height: 40px;
+    background: var(--gold);
+    display: grid; place-items: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px; color: white;
+    border-radius: 4px;
+  }
+  .header-text h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px; color: white; font-weight: 400;
+  }
+  .header-text p { font-size: 12px; color: #A8C4DC; margin-top: 2px; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  /* Upload zone */
+  .upload-section { padding: 48px 0 32px; }
+
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 52px 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .25s;
+    background: var(--card);
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: #EEF4FA; }
+  .upload-zone.drag { transform: scale(1.01); }
+
+  .upload-icon {
+    width: 56px; height: 56px; margin: 0 auto 16px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 24px; color: white;
+  }
+  .upload-zone h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px; font-weight: 400;
+    color: var(--ink); margin-bottom: 8px;
+  }
+  .upload-zone p { font-size: 14px; color: var(--muted); }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 28px; border-radius: 8px; border: none;
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    font-weight: 600; cursor: pointer; transition: all .2s;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #163A5F; }
+  .btn-primary:disabled { background: #A0B4C8; cursor: not-allowed; }
+  .btn-success { background: var(--green); color: white; }
+  .btn-success:hover { background: #1E4D38; }
+  .btn-outline {
+    background: transparent; color: var(--accent);
+    border: 1.5px solid var(--accent);
+  }
+  .btn-outline:hover { background: var(--accent); color: white; }
+
+  /* File chip */
+  .file-chip {
+    display: none; align-items: center; gap: 12px;
+    background: white; border: 1.5px solid var(--border);
+    border-radius: 8px; padding: 12px 16px; margin-top: 20px;
+  }
+  .file-chip.show { display: flex; }
+  .file-chip-icon { font-size: 22px; }
+  .file-chip-name { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .file-chip-size { font-size: 12px; color: var(--muted); }
+  .file-chip-remove { margin-left: auto; cursor: pointer; color: var(--coral); font-size: 18px; }
+
+  .action-bar { display: flex; gap: 12px; margin-top: 24px; align-items: center; }
+
+  /* Progress */
+  .progress-box {
+    display: none; background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 24px; margin-top: 24px;
+  }
+  .progress-box.show { display: block; }
+  .progress-label { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .progress-bar-wrap { background: #E8E0D0; border-radius: 99px; height: 8px; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--accent); border-radius: 99px; width: 0; transition: width .4s; }
+  .progress-msg { font-size: 14px; color: var(--ink); margin-top: 12px; font-weight: 500; }
+
+  /* Results table */
+  .results-section { display: none; margin-top: 40px; }
+  .results-section.show { display: block; }
+
+  .results-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .results-header h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px; font-weight: 400;
+  }
+  .badge {
+    background: var(--green); color: white;
+    font-size: 12px; font-weight: 600;
+    padding: 4px 10px; border-radius: 99px;
+  }
+
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1.5px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--accent); color: white; }
+  thead th {
+    padding: 10px 14px; text-align: left;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); background: white; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #F0EDE6; }
+  tbody td { padding: 9px 14px; color: var(--ink); }
+
+  .dev-pill {
+    display: inline-block; padding: 2px 10px; border-radius: 99px;
+    font-size: 11px; font-weight: 600; letter-spacing: .04em;
+  }
+  .dev-VALTICA   { background: #D6E4F7; color: #1F4E79; }
+  .dev-MARENGO   { background: #D6E4F7; color: #1F4E79; }
+  .dev-OLENA     { background: #E2F0D9; color: #375623; }
+  .dev-BALANDRA  { background: #FFF2CC; color: #7F6000; }
+  .dev-BURANO    { background: #FFF2CC; color: #7F6000; }
+  .dev-ZITARA    { background: #FCE4D6; color: #833C00; }
+
+  .turno-m { background: #DEEBF7; color: #1F4E79; }
+  .turno-t { background: #FFF2CC; color: #7F6000; }
+
+  .owner-input {
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 4px 8px; font-size: 12px; font-family: 'DM Mono', monospace;
+    width: 120px; background: #FAFAFA;
+  }
+  .owner-input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .owner-input.ok { border-color: var(--green); background: #F0FAF4; color: var(--green); font-weight: 600; }
+
+  /* Copy/export */
+  .export-bar {
+    display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap;
+    align-items: center;
+  }
+  .hint { font-size: 12px; color: var(--muted); }
+
+  /* Error */
+  .error-box {
+    display: none; background: #FDF0EE; border: 1.5px solid #F5C6BC;
+    border-radius: 10px; padding: 16px 20px; margin-top: 20px;
+    color: var(--coral); font-size: 14px;
+  }
+  .error-box.show { display: block; }
+
+  /* Instructions aside */
+  .instructions {
+    background: white; border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 24px; margin-top: 32px;
+  }
+  .instructions h4 {
+    font-family: 'DM Serif Display', serif; font-size: 17px;
+    font-weight: 400; margin-bottom: 16px; color: var(--accent);
+  }
+  .step {
+    display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start;
+  }
+  .step-num {
+    min-width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: white;
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 700; margin-top: 1px;
+  }
+  .step-text { font-size: 14px; color: var(--ink); line-height: 1.5; }
+  .step-text strong { color: var(--accent); }
+
+  textarea.tsv-area {
+    width: 100%; height: 160px; margin-top: 12px;
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 12px; resize: vertical; background: #FAFAF5;
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">P</div>
+  <div class="header-text">
+    <h1>Convertidor de Rol de Guardias</h1>
+    <p>Plusvalterra · Extracción automática PDF → Google Sheets</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="upload-section">
+
+    <div class="upload-zone" id="dropZone">
+      <input type="file" id="fileInput" accept=".pdf" />
+      <div class="upload-icon">📄</div>
+      <h2>Sube el PDF del Rol de Guardias</h2>
+      <p>Arrastra aquí o haz clic · Solo archivos PDF</p>
+    </div>
+
+    <div class="file-chip" id="fileChip">
+      <span class="file-chip-icon">📋</span>
+      <div>
+        <div class="file-chip-name" id="chipName">—</div>
+        <div class="file-chip-size" id="chipSize">—</div>
+      </div>
+      <span class="file-chip-remove" id="removeFile" title="Quitar archivo">✕</span>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-primary" id="convertBtn" disabled onclick="convertir()">
+        ⚡ Extraer guardias
+      </button>
+      <span class="hint" id="hintText">Selecciona un PDF para comenzar</span>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="progress-box" id="progressBox">
+      <div class="progress-label">Procesando con IA…</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-msg" id="progressMsg">Leyendo el PDF…</div>
+    </div>
+
+  </div>
+
+  <div class="results-section" id="resultsSection">
+    <div class="results-header">
+      <h3>Guardias extraídas</h3>
+      <span class="badge" id="countBadge">0 filas</span>
+    </div>
+
+    <div class="table-wrap">
+      <table id="resultsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fecha</th>
+            <th>Desarrollo</th>
+            <th>Turno</th>
+            <th>Hora inicio</th>
+            <th>Hora fin</th>
+            <th>Vendedor</th>
+            <th>HubSpot Owner ID</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="export-bar">
+      <button class="btn btn-success" onclick="copiarTSV()">📋 Copiar para pegar en Sheets</button>
+      <button class="btn btn-outline" onclick="descargarCSV()">⬇ Descargar CSV</button>
+      <span class="hint">Pega directamente en la hoja "Para_Script" de tu Google Sheet</span>
+    </div>
+
+    <textarea class="tsv-area" id="tsvArea" readonly placeholder="El contenido listo para copiar aparecerá aquí…"></textarea>
+  </div>
+
+  <div class="instructions">
+    <h4>¿Cómo funciona?</h4>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">Sube el PDF mensual del rol de guardias — el mismo formato que ya usan.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">La IA extrae automáticamente <strong>cada combinación de fecha · desarrollo · turno · vendedor</strong>.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">Llena la columna <strong>HubSpot Owner ID</strong> (solo la primera vez por vendedor, luego la recuerda el Sheet).</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-text">Copia y pega en tu Google Sheet. El Apps Script hace el resto automáticamente cada hora.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+
+let selectedFile = null;
+let extractedRows = [];
+
+// ── File handling ──────────────────────────────────────────────────────────
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const fileChip  = document.getElementById('fileChip');
+const convertBtn = document.getElementById('convertBtn');
+
+fileInput.addEventListener('change', e => {
+  if (e.target.files[0]) loadFile(e.target.files[0]);
+});
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('drag');
+  if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+});
+document.getElementById('removeFile').addEventListener('click', () => {
+  selectedFile = null; fileInput.value = '';
+  fileChip.classList.remove('show');
+  convertBtn.disabled = true;
+  document.getElementById('hintText').textContent = 'Selecciona un PDF para comenzar';
+});
+
+function loadFile(file) {
+  if (!file.name.endsWith('.pdf')) { showError('Solo se aceptan archivos PDF.'); return; }
+  selectedFile = file;
+  document.getElementById('chipName').textContent = file.name;
+  document.getElementById('chipSize').textContent = (file.size/1024).toFixed(1) + ' KB';
+  fileChip.classList.add('show');
+  convertBtn.disabled = false;
+  document.getElementById('hintText').textContent = 'Listo para extraer';
+  hideError();
+}
+
+// ── Convert ────────────────────────────────────────────────────────────────
+async function convertir() {
+  if (!selectedFile) return;
+  hideError();
+  convertBtn.disabled = true;
+  document.getElementById('resultsSection').classList.remove('show');
+
+  const progBox = document.getElementById('progressBox');
+  const progBar = document.getElementById('progressBar');
+  const progMsg = document.getElementById('progressMsg');
+  progBox.classList.add('show');
+
+  const steps = [
+    [15, 'Leyendo el PDF…'],
+    [35, 'Identificando desarrollos y semanas…'],
+    [60, 'Extrayendo guardias por turno…'],
+    [80, 'Estructurando filas para HubSpot…'],
+    [95, 'Casi listo…'],
+  ];
+  let si = 0;
+  const stepTimer = setInterval(() => {
+    if (si < steps.length) {
+      progBar.style.width = steps[si][0] + '%';
+      progMsg.textContent = steps[si][1];
+      si++;
+    }
+  }, 900);
+
+  try {
+    const base64 = await fileToBase64(selectedFile);
+
+    const prompt = `Eres un extractor de datos especializado. Analiza este PDF del Rol de Guardias de Plusvalterra y extrae CADA combinación de fecha-desarrollo-turno-vendedor.
+
+REGLAS IMPORTANTES:
+- Hay múltiples desarrollos: VALTICA, MARENGO, OLENA, BALANDRA, BURANO, ZITARA (Showroom y Ciudad Residencial).
+- Cada desarrollo tiene turno Mañana (10:00-14:59) y Tarde (15:00-20:00). Fines de semana Mañana es 9:00-13:59 y Tarde 12:00-17:00 para Ciudad Residencial, o 15:00-20:00 para otros.
+- Extrae UNA FILA por cada celda de vendedor en el calendario.
+- Las fechas deben estar en formato YYYY-MM-DD.
+- Los nombres de los vendedores deben estar completos y consistentes.
+- Para ZITARA distingue entre "ZITARA Showroom" y "ZITARA Ciudad Residencial" si aplica.
+
+Responde ÚNICAMENTE con un array JSON sin texto adicional, sin markdown, sin explicaciones. Formato exacto:
+[
+  {"fecha":"2026-04-06","desarrollo":"VALTICA","turno":"Mañana","hora_inicio":"10:00","hora_fin":"14:59","vendedor":"Nombre Completo"},
+  ...
+]
+
+Si un campo está vacío o ilegible, omite esa fila. Extrae TODAS las semanas del documento.`;
+
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 8000,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: base64 } },
+            { type: 'text', text: prompt }
+          ]
+        }]
+      })
+    });
+
+    clearInterval(stepTimer);
+
+    if (!response.ok) throw new Error('Error de API: ' + response.status);
+
+    const data = await response.json();
+    const raw = data.content?.find(b => b.type === 'text')?.text || '[]';
+
+    const clean = raw.replace(/```json|```/g, "").trim();
+    // Reparar JSON truncado si viene cortado
+    let jsonStr = clean;
+    if (!jsonStr.endsWith("]")) {
+      const lastGood = jsonStr.lastIndexOf(",\n  {");
+      const lastGood2 = jsonStr.lastIndexOf(",{");
+      const cutAt = Math.max(lastGood, lastGood2);
+      if (cutAt > 0) jsonStr = jsonStr.substring(0, cutAt) + "\n]";
+      else jsonStr = jsonStr.trimEnd() + "\n]";
+    }
+    const rows = JSON.parse(jsonStr);
+
+    if (!Array.isArray(rows) || rows.length === 0) throw new Error('No se pudieron extraer datos del PDF.');
+
+    extractedRows = rows;
+    progBar.style.width = '100%';
+    progMsg.textContent = `✅ ${rows.length} guardias extraídas correctamente`;
+
+    setTimeout(() => {
+      progBox.classList.remove('show');
+      renderTable(rows);
+    }, 1200);
+
+  } catch (err) {
+    clearInterval(stepTimer);
+    progBox.classList.remove('show');
+    convertBtn.disabled = false;
+    showError('Error al procesar el PDF: ' + err.message);
+  }
+}
+
+// ── Owner ID storage (permanent via localStorage-equivalent using indexedDB-free approach) ──
+// Guardamos en el objeto global del archivo HTML usando un truco de URL hash
+const OWNERS_KEY = 'plusvalterra_owner_ids';
+
+function cargarOwnerIds() {
+  try {
+    const raw = sessionStorage.getItem(OWNERS_KEY) || localStorage.getItem(OWNERS_KEY) || '{}';
+    return JSON.parse(raw);
+  } catch(e) { return {}; }
+}
+
+function guardarOwnerId(vendedor, id) {
+  const map = cargarOwnerIds();
+  map[normalizar(vendedor)] = id;
+  try { localStorage.setItem(OWNERS_KEY, JSON.stringify(map)); } catch(e) {}
+  try { sessionStorage.setItem(OWNERS_KEY, JSON.stringify(map)); } catch(e) {}
+}
+
+function normalizar(nombre) {
+  return (nombre || '').toLowerCase().trim()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g,' ');
+}
+
+function buscarOwnerId(vendedor) {
+  const map = cargarOwnerIds();
+  return map[normalizar(vendedor)] || '';
+}
+
+// IDs precargados del equipo Plusvalterra
+const OWNERS_PRECARGADOS = {
+  'alondra zermeno': '91613834',
+  'a. carolina zermeno': '91613834',
+  'carolina zermeno': '91613834',
+  'estela velasco': '92308377',
+  'armando garcia': '91613855',
+  'carolina carrillo': '92313548',
+  'claudia garcia': '91613808',
+  'claudia garcia delgado': '91613808',
+  'claudia vazquez': '91613822',
+  'ernesto ruiz': '91613807',
+  'ernesto ruiz velasco': '91613807',
+  'fabiola rivera': '91613849',
+  'fernando munoz': '91613968',
+  'francisco garcia': '91613803',
+  'francisco mata': '90580011',
+  'hugo adame': '91613969',
+  'luis de la rosa': '92311092',
+  'luis murillo': '91613865',
+  'marcela pimentel': '91613842',
+  'mauricio silva': '91613816',
+  'paulina trejo': '91613828',
+  'gloria munoz': '91613863',
+  'sergio diaz': '91613795',
+  'javier martin del campo': '91613841',
+  'francisco javier martin del campo': '91613841',
+  'gerardo de la garza': '92308378',
+  'gerardo de la garza martinez': '92308378',
+  'hernan guerrero': '90580013',
+  'mirzha casillas': '91613853',
+};
+
+// Inicializar precargados en localStorage si no existen
+(function initOwners() {
+  const existing = cargarOwnerIds();
+  let updated = false;
+  for (const [k, v] of Object.entries(OWNERS_PRECARGADOS)) {
+    if (!existing[k]) { existing[k] = v; updated = true; }
+  }
+  if (updated) {
+    try { localStorage.setItem(OWNERS_KEY, JSON.stringify(existing)); } catch(e) {}
+  }
+})();
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function renderTable(rows) {
+  const tbody = document.getElementById('resultsBody');
+  tbody.innerHTML = '';
+  document.getElementById('countBadge').textContent = rows.length + ' filas';
+
+  let sinId = 0;
+  rows.forEach((r, i) => {
+    const dev = (r.desarrollo || '').split(' ')[0].toUpperCase();
+    const turno = r.turno || '';
+    const ownerId = buscarOwnerId(r.vendedor);
+    if (ownerId) r.hubspot_owner_id = ownerId;
+    else sinId++;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="color:var(--muted);font-size:11px">${i+1}</td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:12px">${r.fecha}</span></td>
+      <td><span class="dev-pill dev-${dev}">${r.desarrollo}</span></td>
+      <td><span class="dev-pill ${turno==='Mañana'?'turno-m':'turno-t'}">${turno}</span></td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px">${r.hora_inicio}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px">${r.hora_fin}</td>
+      <td style="font-weight:500">${r.vendedor}</td>
+      <td>
+        <input class="owner-input ${ownerId?'ok':''}" placeholder="ID numérico" data-idx="${i}" data-vendedor="${r.vendedor}"
+             value="${ownerId}"
+             onchange="actualizarOwner(${i},this.value,'${r.vendedor}')">
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  if (sinId > 0) {
+    document.getElementById('hintText').textContent = `⚠ ${sinId} vendedor(es) sin ID — llena los campos en rojo`;
+  }
+
+  updateTSV();
+  document.getElementById('resultsSection').classList.add('show');
+  document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  convertBtn.disabled = false;
+}
+
+function actualizarOwner(idx, val, vendedor) {
+  extractedRows[idx].hubspot_owner_id = val;
+  guardarOwnerId(vendedor, val);
+  // Auto-fill mismo vendedor en otras filas
+  document.querySelectorAll('.owner-input').forEach(inp => {
+    const i = parseInt(inp.dataset.idx);
+    if (normalizar(extractedRows[i].vendedor) === normalizar(vendedor)) {
+      inp.value = val;
+      inp.classList.add('ok');
+      extractedRows[i].hubspot_owner_id = val;
+    }
+  });
+  updateTSV();
+}
+
+function updateTSV() {
+  const header = 'fecha\tdesarrollo\tturno\thora_inicio\thora_fin\tvendedor\thubspot_owner_id';
+  const lines = extractedRows.map(r =>
+    [r.fecha, r.desarrollo, r.turno, r.hora_inicio, r.hora_fin, r.vendedor, r.hubspot_owner_id||''].join('\t')
+  );
+  document.getElementById('tsvArea').value = header + '\n' + lines.join('\n');
+}
+
+function copiarTSV() {
+  const ta = document.getElementById('tsvArea');
+  ta.select();
+  navigator.clipboard.writeText(ta.value).then(() => {
+    const btn = event.target;
+    btn.textContent = '✅ ¡Copiado!';
+    setTimeout(() => btn.textContent = '📋 Copiar para pegar en Sheets', 2000);
+  });
+}
+
+function descargarCSV() {
+  const csv = document.getElementById('tsvArea').value.replace(/\t/g, ',');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'guardias_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+function fileToBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result.split(',')[1]);
+    r.onerror = () => rej(new Error('No se pudo leer el archivo'));
+    r.readAsDataURL(file);
+  });
+}
+
+function showError(msg) {
+  const b = document.getElementById('errorBox');
+  b.textContent = '⚠ ' + msg; b.classList.add('show');
+}
+function hideError() { document.getElementById('errorBox').classList.remove('show'); }
+</script>
+</body>
+</html>
